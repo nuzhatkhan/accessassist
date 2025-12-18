@@ -1,45 +1,50 @@
+import React, { useState } from 'react';
+import WelcomeScreen from './src/screens/WelcomeScreen';
+import HomeScreen from './src/screens/HomeScreen';
+import TextToAudioScreen from './src/screens/TextToAudioScreen';
+import SpeechToTextScreen from './src/screens/SpeechToTextScreen';
+import ObjectDetection from './src/screens/ObjectDetection';
+import SignLang from './src/screens/SignLang';
+import { Alert } from 'react-native';
+
 /**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
+ * Simple screen manager (no react-navigation).
+ * Flow: Welcome -> Home -> TextToAudio / SpeechToText / ObjectDetection / SignLang
  */
+export default function App() {
+  const [screen, setScreen] = useState<
+    'Welcome' | 'Home' | 'TextToAudio' | 'SpeechToText' | 'ObjectDetection' | 'SignLang'
+  >('Welcome');
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+  return screen === 'Welcome' ? (
+    <WelcomeScreen
+      onGetStarted={() => setScreen('Home')}
+      onHelp={() =>
+        Alert.alert(
+          'Help',
+          'This app helps with text and image recognition and provides AI-powered features. Tap Get Started to continue.',
+          [{ text: 'OK' }]
+        )
+      }
+    />
+  ) : screen === 'Home' ? (
+    <HomeScreen
+      onOpenTextToAudio={() => setScreen('TextToAudio')}
+      onOpenSpeechToText={() => setScreen('SpeechToText')}
+      onOpenObjectDetection={() => setScreen('ObjectDetection')}
+      onOpenSignLang={() => setScreen('SignLang')}
+    />
+  ) : screen === 'TextToAudio' ? (
+    <TextToAudioScreen onBack={() => setScreen('Home')} />
+  ) : screen === 'SpeechToText' ? (
+    <SpeechToTextScreen onBack={() => setScreen('Home')} />
+  ) : screen === 'ObjectDetection' ? (
+    <ObjectDetection onBack={() => setScreen('Home')} />
+  ) : (
+    <SignLang
+      onBack={() => setScreen('Home')}
+      onOpenSignToText={() => setScreen('SpeechToText')}
+      onOpenTextToSign={() => setScreen('TextToAudio')}
+    />
   );
 }
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
